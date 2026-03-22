@@ -20,7 +20,7 @@ alerts_collection = db["alerts"]
 
 
 def add_company(name: str):
-    name = name.strip().title()  # makes "apple" → "Apple", "APPLE" → "Apple"
+    name = name.strip().title()
     existing = companies_collection.find_one({"name": name})
     if existing:
         return {"message": f"{name} is already being monitored!", "duplicate": True}
@@ -37,11 +37,12 @@ def get_all_companies():
     return [c["name"] for c in companies]
 
 
-def save_alert(company: str, risk_level: str, summary: str):
+def save_alert(company: str, risk_level: str, summary: str, source: str = "Unknown"):
     alerts_collection.insert_one({
         "company": company,
         "risk_level": risk_level,
         "summary": summary,
+        "source": source,
         "created_at": datetime.now()
     })
 
@@ -54,6 +55,7 @@ def get_alerts(company: str = None):
             "company": a["company"],
             "risk_level": a["risk_level"],
             "summary": a["summary"],
+            "source": a.get("source", "Unknown"),
             "created_at": str(a["created_at"])
         }
         for a in alerts
